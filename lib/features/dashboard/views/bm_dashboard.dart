@@ -2,32 +2,40 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/constants/app_colors.dart';
+
+import '../../transfer/data/transfer.dart';
+import '../../transfer/viewmode/transfer_view_model.dart';
+import '../../transfer/views/bm/reroute_request_page.dart';
 import '../widgets/dashboard_widgets.dart';
 
 
 class BmDashboard extends StatelessWidget {
   const BmDashboard({super.key});
 
-  Widget _count(String n, String label, IconData icon, Color color) => Expanded(
-    child: Container(
-      padding: EdgeInsets.all(12.w),
-      decoration: box(),
-      child: Row(children: [
-        CircleAvatar(
-          radius: 20.r,
-          backgroundColor: color.withValues(alpha: 0.12),
-          child: Icon(icon, color: color, size: 20.sp),
-        ),
-        SizedBox(width: 10.w),
-        Expanded(
-          child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(n, style: ts(18, bold: true)),
-                Text(label, style: ts(10, color: Appcolors.grey)),
-              ]),
-        ),
-      ]),
+  Widget _count(String n, String label, IconData icon, Color color,
+      [VoidCallback? onTap]) => Expanded(
+    child: GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.all(12.w),
+        decoration: box(),
+        child: Row(children: [
+          CircleAvatar(
+            radius: 20.r,
+            backgroundColor: color.withValues(alpha: 0.12),
+            child: Icon(icon, color: color, size: 20.sp),
+          ),
+          SizedBox(width: 10.w),
+          Expanded(
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(n, style: ts(18, bold: true)),
+                  Text(label, style: ts(10, color: Appcolors.grey)),
+                ]),
+          ),
+        ]),
+      ),
     ),
   );
 
@@ -133,7 +141,21 @@ class BmDashboard extends StatelessWidget {
         Row(children: [
           _count('2', 'Awaiting Pickup', Icons.schedule, Appcolors.mainyellow),
           SizedBox(width: 8.w),
-          _count('1', 'Route Alert', Icons.warning_amber, Colors.red),
+          Expanded(child: ListenableBuilder(
+            listenable: TransferViewModel.instance,
+            builder: (_, __) {
+              final pending = TransferViewModel.instance.trips
+                  .where((t) => t.reroute == Reroute.pending)
+                  .length;
+              return Row(children: [
+                _count('$pending', 'Route Alert', Icons.warning_amber, Colors.red,
+                        () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const RerouteRequestsPage()))),
+              ]);
+            },
+          )),
         ]),
         SizedBox(height: 16.h),
         Row(children: [

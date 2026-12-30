@@ -3,13 +3,18 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/constants/app_colors.dart';
 
+
+import '../../transfer/data/transfer.dart';
+import '../../transfer/viewmode/transfer_view_model.dart';
 import '../../transfer/views/staff/scan_box_page.dart';
 import '../../transfer/views/staff/transfer_details_page.dart';
 import '../widgets/dashboard_widgets.dart';
 
-
 class StaffDashboard extends StatelessWidget {
-  const StaffDashboard({super.key});
+  const StaffDashboard({super.key, required this.onOpenTrip});
+
+  /// Opens the Tracking tab.
+  final VoidCallback onOpenTrip;
 
   Widget _stat(String value, String label) => Expanded(
     child: Column(
@@ -20,6 +25,21 @@ class StaffDashboard extends StatelessWidget {
 
   void _open(BuildContext context, Widget page) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+
+  void _startTransfer() {
+    final vm = TransferViewModel.instance;
+    if (vm.mine.stage == Stage.ready) vm.moveTo(Stage.inTransit);
+    onOpenTrip();
+  }
+
+  Future<void> _scan(BuildContext context) async {
+    final boxes = await Navigator.push<List<ScannedBox>>(
+        context, MaterialPageRoute(builder: (_) => const ScanBoxPage()));
+    final vm = TransferViewModel.instance;
+    if (boxes == null || boxes.isEmpty || vm.mine.stage != Stage.assigned) return;
+    vm.boxesScanned(boxes.length,
+        boxes.fold(0.0, (sum, b) => sum + double.parse(b.weight)));
+  }
 
   Widget _button(String text, Color bg, Color fg, [VoidCallback? onTap]) =>
       SizedBox(
@@ -66,7 +86,13 @@ class StaffDashboard extends StatelessWidget {
               Expanded(
                   child: Text('Assigned Transfer\nGT-20261234',
                       style: ts(14, bold: true))),
-              chip('Assigned', Appcolors.mainyellow, Colors.white),
+              ListenableBuilder(
+                listenable: TransferViewModel.instance,
+                builder: (_, __) => chip(
+                    TransferViewModel.instance.mine.stage.label,
+                    Appcolors.mainyellow,
+                    Colors.white),
+              ),
             ]),
             SizedBox(height: 16.h),
             Text('Thrissur → Ernakulam', style: ts(13)),
@@ -85,7 +111,8 @@ class StaffDashboard extends StatelessWidget {
         Text('Distance: 86.4 km | Est. Time: 1 hr 52 min',
             style: ts(11, color: Appcolors.grey)),
         SizedBox(height: 18.h),
-        _button('Start Transfer', Appcolors.mainyellow, Colors.white),
+        _button('Start Transfer', Appcolors.mainyellow, Colors.white,
+            _startTransfer),
         SizedBox(height: 12.h),
         Row(children: [
           Expanded(
@@ -94,7 +121,7 @@ class StaffDashboard extends StatelessWidget {
           SizedBox(width: 12.w),
           Expanded(
               child: _button('Scan Box QR', Colors.white, Appcolors.bodytext,
-                      () => _open(context, const ScanBoxPage()))),
+                      () => _scan(context))),
         ]),
       ],
     );

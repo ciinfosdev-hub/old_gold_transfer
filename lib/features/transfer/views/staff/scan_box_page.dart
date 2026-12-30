@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../dashboard/widgets/dashboard_widgets.dart';
 
+
 typedef ScannedBox = ({String id, String weight, String date, String branch});
 
 class ScanBoxPage extends StatefulWidget {
@@ -182,32 +183,35 @@ class _ScanBoxPageState extends State<ScanBoxPage> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 12.h),
-          child: Row(children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: _busy ? null : _scan,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: Size.fromHeight(50.h),
-                  foregroundColor: Appcolors.bodytext,
-                  backgroundColor: Colors.white,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+
+            Row(children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: _busy ? null : _scan,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: Size.fromHeight(50.h),
+                    foregroundColor: Appcolors.bodytext,
+                    backgroundColor: Colors.white,
+                  ),
+                  child: Text(_boxes.isEmpty ? 'Scan Box' : 'Scan Next Box'),
                 ),
-                child: Text(_boxes.isEmpty ? 'Scan Box' : 'Scan Next Box'),
               ),
-            ),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: FilledButton(
-                onPressed: _busy || _boxes.isEmpty
-                    ? null
-                    : () => Navigator.pop(context, _boxes),
-                style: FilledButton.styleFrom(
-                  minimumSize: Size.fromHeight(50.h),
-                  backgroundColor: _dark,
-                  foregroundColor: Colors.white,
+              SizedBox(width: 12.w),
+              Expanded(
+                child: FilledButton(
+                  onPressed: _busy || _boxes.isEmpty
+                      ? null
+                      : () => Navigator.pop(context, _boxes),
+                  style: FilledButton.styleFrom(
+                    minimumSize: Size.fromHeight(50.h),
+                    backgroundColor: _dark,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: const Text('Done'),
                 ),
-                child: const Text('Done'),
               ),
-            ),
+            ]),
           ]),
         ),
       ),
