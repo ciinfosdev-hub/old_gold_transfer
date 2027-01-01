@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../dashboard/widgets/dashboard_widgets.dart';
 
-import '../../viewmode/transfer_view_model.dart';
+import '../../viewmodel/transfer_view_model.dart';
 import '../../widgets/transfer_widgets.dart';
 
 class RequestReroutePage extends StatefulWidget {

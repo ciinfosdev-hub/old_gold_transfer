@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_mlkit_barcode_scanning/google_mlkit_barcode_scanning.dart';
-import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
-import 'package:image_picker/image_picker.dart';
-
 import '../../../../core/constants/app_colors.dart';
 import '../../../dashboard/widgets/dashboard_widgets.dart';
+import 'live_scan_page.dart';
 
 
 typedef ScannedBox = ({String id, String weight, String date, String branch});
@@ -25,34 +22,53 @@ class _ScanBoxPageState extends State<ScanBoxPage> {
 
   void _message(String text) => ScaffoldMessenger.of(context)
       .showSnackBar(SnackBar(content: Text(text)));
+  String _readWeight(String text) => _find(text, [
+    r'\b(\d[\dO]*(?:\.\d+)?)\s*(?:g|gm|gms|grams?)\b',
+    r'BOX\s*WEIGHT\s*\n\s*(\d[\dO]*(?:\.\d+)?)',
+    r'^\s*(\d[\dO]*(?:\.\d+)?)\s+[9q]\s*$',
+  ]).replaceAll(RegExp('o', caseSensitive: false), '0');
 
   Future<void> _scan() async {
     if (_busy) return;
     setState(() => _busy = true);
-    final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
-    final barcodeScanner = BarcodeScanner();
-    try {
-      final photo = await ImagePicker().pickImage(source: ImageSource.camera);
-      if (photo == null) return;
-      final image = InputImage.fromFilePath(photo.path);
-      final result = await recognizer.processImage(image);
-      final barcodes = await barcodeScanner.processImage(image);
-      if (!mounted) return;
-      _addBox(
-        result.text,
-        barcodes.isEmpty ? null : barcodes.first.rawValue,
-      );
-    } catch (e) {
-      debugPrint('Scan error: $e');
-      if (mounted) _message('Could not scan. Please try again.');
-    } finally {
-      await recognizer.close();
-      await barcodeScanner.close();
-      if (mounted) setState(() => _busy = false);
-    }
+    final scan = await Navigator.push<LabelScan>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => LiveScanPage(readWeight: _readWeight),
+      ),
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (scan != null) _addBox(scan.text, scan.barcode);
   }
 
-  // Tries each pattern in turn and returns the first match.
+  // Future<void> _scan() async {
+  //   if (_busy) return;
+  //   setState(() => _busy = true);
+  //   final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
+  //   final barcodeScanner = BarcodeScanner();
+  //   try {
+  //     final photo = await ImagePicker().pickImage(source: ImageSource.camera);
+  //     if (photo == null) return;
+  //     final image = InputImage.fromFilePath(photo.path);
+  //     final result = await recognizer.processImage(image);
+  //     final barcodes = await barcodeScanner.processImage(image);
+  //     if (!mounted) return;
+  //     _addBox(
+  //       result.text,
+  //       barcodes.isEmpty ? null : barcodes.first.rawValue,
+  //     );
+  //   } catch (e) {
+  //     debugPrint('Scan error: $e');
+  //     if (mounted) _message('Could not scan. Please try again.');
+  //   } finally {
+  //     await recognizer.close();
+  //     await barcodeScanner.close();
+  //     if (mounted) setState(() => _busy = false);
+  //   }
+  // }
+
+
   String _find(String text, List<String> patterns) {
     for (final pattern in patterns) {
       final match = RegExp(pattern, caseSensitive: false, multiLine: true)

@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
 
 import '../../transfer/data/transfer.dart';
-import '../../transfer/viewmode/transfer_view_model.dart';
+import '../../transfer/viewmodel/transfer_view_model.dart';
 import '../../transfer/views/bm/reroute_request_page.dart';
 import '../widgets/dashboard_widgets.dart';
 

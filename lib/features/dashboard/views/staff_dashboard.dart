@@ -5,7 +5,7 @@ import '../../../core/constants/app_colors.dart';
 
 
 import '../../transfer/data/transfer.dart';
-import '../../transfer/viewmode/transfer_view_model.dart';
+import '../../transfer/viewmodel/transfer_view_model.dart';
 import '../../transfer/views/staff/scan_box_page.dart';
 import '../../transfer/views/staff/transfer_details_page.dart';
 import '../widgets/dashboard_widgets.dart';

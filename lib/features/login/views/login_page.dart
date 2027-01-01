@@ -34,8 +34,8 @@ class _LoginPageState extends State<LoginPage> {
 
     // TEMPORARY: keep ONE line uncommented.
     // Later, take the role from the login API response.
-    // const String role = 'bm';
-    const String role = 'staff';
+    const String role = 'bm';
+    // const String role = 'staff';
 
     if (widget.onLogin != null) {
       widget.onLogin!();

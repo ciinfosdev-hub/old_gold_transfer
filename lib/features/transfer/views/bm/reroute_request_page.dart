@@ -6,7 +6,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../dashboard/widgets/dashboard_widgets.dart';
 
 import '../../data/transfer.dart';
-import '../../viewmode/transfer_view_model.dart';
+import '../../viewmodel/transfer_view_model.dart';
 import '../../widgets/transfer_widgets.dart';
 
 
