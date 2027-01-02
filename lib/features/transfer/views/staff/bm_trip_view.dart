@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
 import '../../../dashboard/widgets/dashboard_widgets.dart';
-
-
 import '../../data/transfer.dart';
 import '../../viewmodel/transfer_view_model.dart';
 import '../../widgets/route_map.dart';
 import '../../widgets/transfer_widgets.dart';
 import '../bm/reroute_request_page.dart';
-
 
 class BmTrackingView extends StatelessWidget {
   const BmTrackingView({super.key});
